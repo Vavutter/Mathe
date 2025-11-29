@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mathe Lernplan - Samstag Update</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient-1: #0f172a; 
+            --bg-gradient-2: #1e1b4b; 
+            --accent-primary: #818cf8; /* Indigo */
+            --accent-secondary: #2dd4bf; /* Teal */
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #4ade80;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-1), var(--bg-gradient-2));
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 20px;
+            padding-bottom: 80px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Header Area */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-top: 20px;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #fff, var(--accent-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .status-bar {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .current-task {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-secondary);
+            font-weight: 600;
+        }
+
+        .task-name {
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .timer {
+            text-align: right;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .timer-big {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        /* Schedule List */
+        .schedule {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .day-divider {
+            margin: 30px 0 15px 0;
+            padding-left: 10px;
+            border-left: 4px solid var(--accent-primary);
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+
+        .slot {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .slot-header {
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            cursor: pointer;
+        }
+
+        .slot:hover {
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .slot.active {
+            background: rgba(45, 212, 191, 0.1);
+            border-color: var(--accent-secondary);
+            box-shadow: 0 0 30px rgba(45, 212, 191, 0.1);
+        }
+
+        .slot.done {
+            opacity: 0.5;
+            filter: grayscale(0.8);
+        }
+
+        .time {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            min-width: 100px;
+            text-align: right;
+        }
+
+        .content {
+            flex: 1;
+        }
+
+        .title {
+            font-weight: 600;
+            margin-bottom: 4px;
+            font-size: 1rem;
+        }
+
+        .desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .check-area {
+            padding-left: 10px;
+        }
+
+        /* Checkbox Styling */
+        input[type="checkbox"] {
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--text-muted);
+            border-radius: 6px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        input[type="checkbox"]:checked {
+            background-color: var(--success);
+            border-color: var(--success);
+        }
+
+        input[type="checkbox"]:checked::after {
+            content: '✓';
+            position: absolute;
+            color: #0f172a;
+            font-size: 16px;
+            font-weight: 800;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* Details Dropdown */
+        .details {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .slot.open .details {
+            max-height: 500px;
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .details-inner {
+            padding: 20px;
+            padding-left: 140px; /* Align with text */
+            font-size: 0.9rem;
+            color: #cbd5e1;
+        }
+
+        .details ul {
+            list-style: none;
+            margin-top: 10px;
+        }
+
+        .details li {
+            margin-bottom: 6px;
+            position: relative;
+            padding-left: 15px;
+        }
+
+        .details li::before {
+            content: "•";
+            color: var(--accent-primary);
+            position: absolute;
+            left: 0;
+        }
+
+        .source-tag {
+            display: inline-block;
+            background: rgba(129, 140, 248, 0.2);
+            color: #c7d2fe;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            margin-top: 8px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 600px) {
+            .slot-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+                position: relative;
+            }
+            .time {
+                text-align: left;
+                font-size: 0.8rem;
+                color: var(--accent-secondary);
+            }
+            .check-area {
+                position: absolute;
+                top: 15px;
+                right: 15px;
+            }
+            .details-inner {
+                padding-left: 20px;
+            }
+            .status-bar {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            .timer { text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Mathe Schularbeit</h1>
+        <p style="color: var(--text-muted)">Samstag, 29. November 2025</p>
+    </header>
+
+    <div class="status-bar">
+        <div class="current-task">
+            <span class="label">Aktueller Status</span>
+            <span class="task-name" id="active-task-name">Lade Plan...</span>
+        </div>
+        <div class="timer">
+            <span class="label">Zeit bis SA (02.12.)</span>
+            <div class="timer-big" id="exam-countdown">--:--:--</div>
+        </div>
+    </div>
+
+    <div class="schedule" id="schedule-container">
+        </div>
+</div>
+
+<script>
+    // --- KONFIGURATION ---
+    const examDate = new Date('2025-12-02T08:00:00');
+    
+    // Hilfsfunktion für Datumserstellung (Samstag, 29.11.2025)
+    const createTime = (hours, minutes) => {
+        const d = new Date('2025-11-29T00:00:00');
+        d.setHours(hours, minutes, 0, 0);
+        return d;
+    };
+
+    // --- DATEN (Basierend auf PDF + 5 Minuten Verschiebung) ---
+    // Original Start: 09:55 -> Neu: 10:00
+    const scheduleData = [
+        {
+            title: "Ableitungsregeln (Theorie & Beispiele)",
+            start: createTime(10, 0), 
+            end: createTime(11, 20), // 80 min
+            desc: "Überblick verschaffen: Potenz-, Summen-, Faktor-, Produkt-, Quotienten- & Kettenregel.",
+            details: [
+                "Spezielle Funktionen nicht vergessen: sin(x), cos(x), e^x, ln(x) [Formelsammlung]",
+                "Beispiel: f(x) = x³ + 2x (Potenz/Summenregel)",
+                "Beispiel: f(x) = x² * sin(x) (Produkt/Kettenregel)",
+                "Aufgaben im Buch: S.49-52 (Versch. Regeln mischen!)"
+            ],
+            source: "PDF Seite 1"
+        },
+        {
+            title: "Pause & Lüften",
+            start: createTime(11, 20),
+            end: createTime(11, 35), // 15 min
+            desc: "Raum lüften, Wasser trinken, kurz bewegen.",
+            details: [],
+            isBreak: true
+        },
+        {
+            title: "Ableitungs-Anwendungen",
+            start: createTime(11, 35),
+            end: createTime(13, 05), // 90 min
+            desc: "Differenzenquotient, Monotonie & Extremwerte.",
+            details: [
+                "Diff.quotient (Sekante) vs. Differentialquotient (Tangente/Momentan)",
+                "Monotonie: f'(x) untersuchen. Kritische Stellen bei f'(x)=0",
+                "Extrempunkte: Vorzeichenwechsel von f' oder f'' benutzen",
+                "Wendepunkte: f''(x)=0 und Vorzeichenwechsel (Links-/Rechtskrümmung)",
+                "Aufgaben: Buch S.49-52 (Kurvendiskussion)"
+            ],
+            source: "PDF Seite 1-2"
+        },
+        {
+            title: "Mittagspause",
+            start: createTime(13, 05),
+            end: createTime(14, 05), // 60 min
+            desc: "Gesunde Mahlzeit, frische Luft, Erholung.",
+            details: [],
+            isBreak: true
+        },
+        {
+            title: "Integralrechnung Grundlagen",
+            start: createTime(14, 05),
+            end: createTime(15, 35), // 90 min
+            desc: "Stammfunktionen & Integrationsregeln.",
+            details: [
+                "Konzept: Fläche unter Graph & Umkehrung der Ableitung",
+                "Unbestimmtes Integral: +C nicht vergessen!",
+                "Regeln: Potenzregel, e^x, 1/x -> ln|x|",
+                "Rückwärts denken: Probe durch Ableiten machen",
+                "Aufgaben: Buch S.60-61 (Polynome & einfache e-Funktionen)"
+            ],
+            source: "PDF Seite 2"
+        },
+        {
+            title: "Pause",
+            start: createTime(15, 35),
+            end: createTime(15, 50), // 15 min
+            desc: "Kurzer Snack, Strecken.",
+            details: [],
+            isBreak: true
+        },
+        {
+            title: "Integrale anwenden",
+            start: createTime(15, 50),
+            end: createTime(17, 20), // 90 min
+            desc: "Flächeninhalte, Weg-Zeit & Volumen.",
+            details: [
+                "Fläche: Nullstellen als Grenzen. Betrag beachten wenn unter x-Achse!",
+                "Fläche zwischen Kurven: Integral (oben - unten)",
+                "Physik: v(t) integrieren -> Weg s(t)",
+                "Rotationsvolumen (x-Achse): V = π * ∫ (f(x))² dx (siehe Formelsammlung)",
+                "Beispiel: Volumen einer Kugel (Halbkreis rotieren)"
+            ],
+            source: "PDF Seite 2-3"
+        },
+        {
+            title: "Pause",
+            start: createTime(17, 20),
+            end: createTime(17, 35), // 15 min
+            desc: "Energie für den Endspurt tanken.",
+            details: [],
+            isBreak: true
+        },
+        {
+            title: "Mathematische Modelle",
+            start: createTime(17, 35),
+            end: createTime(19, 05), // 90 min
+            desc: "Kostenfunktion, Erlös & Break-Even.",
+            details: [
+                "Kosten K(x), Erlös E(x)",
+                "Break-Even (Gewinnschwelle): K(x) = E(x)",
+                "Gewinnfunktion: G(x) = E(x) - K(x)",
+                "Typ-2 Textaufgaben (Buch S.47): Interpretieren & Sätze formulieren",
+                "Stichworte notieren: Gegeben? Gesucht?"
+            ],
+            source: "PDF Seite 3"
+        },
+        {
+            title: "Pause (Abendessen)",
+            start: createTime(19, 05),
+            end: createTime(19, 20), // 15 min
+            desc: "Kleinigkeit essen, nicht zu schwer.",
+            details: [],
+            isBreak: true
+        },
+        {
+            title: "Wiederholung Funktionstypen",
+            start: createTime(19, 20),
+            end: createTime(20, 50), // 90 min
+            desc: "Lineare, Potenz-, Expo-Funktionen & Trigonometrie.",
+            details: [
+                "Parameter verstehen: Steigung k, Basis a, Amplitude, Periode",
+                "Indirekte Proportionalität: f(x) = a/x",
+                "Sinus/Cosinus: Periodizität & Verschiebung (Formelsammlung)",
+                "Aktives Wiederholen: Skizziere grob jeden Graphentyp selbst",
+                "Buch S.23-25 (Eigenschaften zuordnen)"
+            ],
+            source: "PDF Seite 4"
+        },
+        {
+            title: "Letzte Pause",
+            start: createTime(20, 50),
+            end: createTime(21, 05), // 15 min
+            desc: "Tief durchatmen, Handy weglegen.",
+            details: [],
+            isBreak: true
+        },
+        {
+            title: "Zusammenfassung & Ausklang",
+            start: createTime(21, 05),
+            end: createTime(22, 05), // 60 min
+            desc: "Formelsammlung checken, Schreibtisch aufräumen.",
+            details: [
+                "Formelsammlung durchblättern: Verstehe ich jede Formel?",
+                "Offene Fragen für morgen notieren",
+                "Material für Sonntag/Montag bereitlegen",
+                "22:00 Uhr: Schluss machen & Schlafen (Wichtig für Gedächtnis!)"
+            ],
+            source: "PDF Seite 4-5"
+        }
+    ];
+
+    // --- LOGIK ---
+    
+    function renderSchedule() {
+        const container = document.getElementById('schedule-container');
+        let html = `<div class="day-divider">Samstag, 29.11.2025</div>`;
+
+        scheduleData.forEach((slot, index) => {
+            const startStr = slot.start.toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'});
+            const endStr = slot.end.toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'});
+            
+            // Check if saved state exists
+            const savedState = localStorage.getItem(`math_slot_${index}`) === 'true';
+            const checkedAttr = savedState ? 'checked' : '';
+
+            let detailsHtml = '';
+            if (slot.details && slot.details.length > 0) {
+                detailsHtml = `
+                    <div class="details">
+                        <div class="details-inner">
+                            <strong>Inhalte:</strong>
+                            <ul>${slot.details.map(d => `<li>${d}</li>`).join('')}</ul>
+                            ${slot.source ? `<div class="source-tag">${slot.source}</div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+
+            html += `
+                <div class="slot ${slot.isBreak ? 'break-slot' : ''}" id="slot-${index}" 
+                     data-start="${slot.start.getTime()}" data-end="${slot.end.getTime()}">
+                    <div class="slot-header" onclick="toggleSlot(${index})">
+                        <div class="time">${startStr}<br>bis ${endStr}</div>
+                        <div class="content">
+                            <div class="title">${slot.title}</div>
+                            <div class="desc">${slot.desc}</div>
+                        </div>
+                        <div class="check-area" onclick="event.stopPropagation()">
+                            <input type="checkbox" onchange="saveState(${index}, this.checked)" ${checkedAttr}>
+                        </div>
+                    </div>
+                    ${detailsHtml}
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+        updateStatus(); // Initial status update
+    }
+
+    function toggleSlot(index) {
+        const slot = document.getElementById(`slot-${index}`);
+        slot.classList.toggle('open');
+    }
+
+    function saveState(index, isChecked) {
+        localStorage.setItem(`math_slot_${index}`, isChecked);
+        const slot = document.getElementById(`slot-${index}`);
+        if(isChecked) slot.classList.add('done');
+        else slot.classList.remove('done');
+    }
+
+    function updateStatus() {
+        const now = new Date();
+        // Um das Script heute schon zu testen, könnte man 'now' überschreiben:
+        // const now = new Date('2025-11-29T10:30:00'); 
+        
+        let activeFound = false;
+
+        // 1. Countdown Update
+        const diff = examDate - now;
+        if(diff > 0) {
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            document.getElementById('exam-countdown').innerText = `${days}d ${hours}h ${minutes}m`;
+        } else {
+            document.getElementById('exam-countdown').innerText = "Viel Erfolg!";
+        }
+
+        // 2. Schedule Highlight
+        scheduleData.forEach((slot, index) => {
+            const el = document.getElementById(`slot-${index}`);
+            if(!el) return;
+
+            el.classList.remove('active');
+            
+            if (now >= slot.start && now < slot.end) {
+                el.classList.add('active');
+                document.getElementById('active-task-name').innerText = slot.title;
+                document.getElementById('active-task-name').style.color = "var(--success)";
+                activeFound = true;
+            } else if (now > slot.end) {
+                // Optional: Automatisch ausgrauen wenn vorbei
+                if (!localStorage.getItem(`math_slot_${index}`)) {
+                    el.style.opacity = "0.7";
+                }
+            }
+        });
+
+        if (!activeFound) {
+            if (now < scheduleData[0].start) {
+                document.getElementById('active-task-name').innerText = "Vorbereitung (Start 10:00)";
+                document.getElementById('active-task-name').style.color = "var(--text-muted)";
+            } else {
+                document.getElementById('active-task-name').innerText = "Freizeit / Schlaf";
+                document.getElementById('active-task-name').style.color = "var(--text-muted)";
+            }
+        }
+    }
+
+    // Init
+    renderSchedule();
+    setInterval(updateStatus, 1000); // Live update jede Sekunde
+
+</script>
+
+</body>
+</html>
